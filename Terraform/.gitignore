@@ -1,0 +1,49 @@
+# Caché local de providers y módulos. No ignorar .terraform.lock.hcl.
+**/.terraform/
+
+# Estado y backups: pueden incluir secretos y datos del proveedor.
+**/terraform.tfstate
+**/terraform.tfstate.*
+**/*.tfstate
+**/*.tfstate.*
+
+# Planes guardados: pueden contener valores sensibles.
+**/*.tfplan
+**/*.plan
+**/tfplan
+**/tfplan.json
+
+# Valores específicos locales. Comparte solo plantillas de ejemplo revisadas.
+**/*.tfvars
+**/*.tfvars.json
+!**/*.example.tfvars
+!**/*.example.tfvars.json
+
+# Credenciales, llaves privadas y certificados.
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/.aws/
+**/.env
+**/.env.*
+!**/.env.example
+
+# Logs de diagnóstico y overrides generados.
+**/crash.log
+**/crash.*.log
+**/*.log
+**/override.tf
+**/override.tf.json
+**/*_override.tf
+**/*_override.tf.json
+
+# Archivos generados por estos laboratorios.
+Lab_*/datos_instancia.txt
+Lab_1/productos-*.txt
+Lab_*/graph.svg
+**/infracost*.json
+**/.tflint.d/
+
+# Los archivos .terraform.lock.hcl sí deben versionarse.
+
