@@ -1,0 +1,26 @@
+# Configuración local de Apollo Router Core. `--dev` permite inspeccionar el plan.
+supergraph:
+  listen: ${env.ROUTER_LISTEN:-127.0.0.1:4000}
+  path: /graphql
+  introspection: true
+
+headers:
+  all:
+    request:
+      operations:
+        - propagate:
+            named: authorization
+
+override_subgraph_url:
+  catalogo: ${env.CATALOGO_GRAPHQL_URL:-http://127.0.0.1:8081/graphql}
+  pedidos: ${env.PEDIDOS_GRAPHQL_URL:-http://127.0.0.1:8082/graphql}
+
+apq:
+  enabled: true
+
+limits:
+  router:
+    http_max_request_bytes: 131072
+    parser_max_recursion: 100
+    parser_max_tokens: 5000
+    max_recursive_selections: 100000

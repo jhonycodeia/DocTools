@@ -1,0 +1,39 @@
+mutation CrearProducto($input: CreateProductInput!) {
+  createProduct(input: $input) {
+    product { id name version category { name parent { id name } } }
+    problems { code message currentVersion }
+  }
+}
+
+mutation EditarProducto($id: ID!, $version: Long!, $parche: ProductPatch!) {
+  patchProduct(id: $id, expectedVersion: $version, patch: $parche) {
+    product { id name description version price { amount currency } }
+    problems { code message currentVersion }
+  }
+}
+
+mutation AjustarInventario($input: AdjustStockInput!) {
+  adjustStock(input: $input) {
+    __typename
+    ... on StockAdjusted { previousStock currentStock product { id version } }
+    ... on CatalogProblem { code message currentVersion }
+  }
+}
+
+mutation ImportarProductos($input: ImportProductsInput!) {
+  importProducts(input: $input) {
+    products { id sku stock category { id name } }
+    problems { code message }
+  }
+}
+
+mutation DosAjustesEnSerie($primero: AdjustStockInput!, $segundo: AdjustStockInput!) {
+  primero: adjustStock(input: $primero) { ...ResultadoAjuste }
+  segundo: adjustStock(input: $segundo) { ...ResultadoAjuste }
+}
+
+fragment ResultadoAjuste on StockResult {
+  __typename
+  ... on StockAdjusted { currentStock product { id version } }
+  ... on CatalogProblem { code currentVersion }
+}

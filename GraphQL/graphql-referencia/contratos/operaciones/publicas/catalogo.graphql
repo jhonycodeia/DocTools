@@ -1,0 +1,54 @@
+query TiposDeDatos($input: ScalarInput! = {}) {
+  echoScalars(input: $input) {
+    id text count rating active status optionalText
+    date timestamp exactAmount largeCount traceId website metadata
+    optionalList requiredList optionalListOfRequiredItems requiredListOfRequiredItems matrix
+  }
+}
+
+query CatalogoProfundo($id: ID! = "p-keyboard", $incluirRelacionados: Boolean! = true) {
+  principal: product(by: { id: $id }) {
+    ...VistaProducto
+    related @include(if: $incluirRelacionados) {
+      ...VistaProducto
+      category {
+        name
+        parent { name children { name products { id name brand { name } } } }
+      }
+    }
+  }
+  alternativa: product(by: { id: "p-mouse" }) { ...VistaProducto }
+  nodo: catalogNode(id: $id) { __typename id name ... on Product { sku } }
+}
+
+fragment VistaProducto on Product {
+  id sku name marketingTitle description inStock status version
+  price { amount currency }
+  brand { id name website }
+}
+
+query PaginaDeProductos($filtro: ProductFilter, $cursor: String, $orden: ProductOrder! = PRICE_ASC) {
+  products(filter: $filtro, order: $orden, page: { first: 2, after: $cursor }) {
+    totalCount
+    edges { cursor node { id sku name price { amount currency } } }
+    pageInfo { startCursor endCursor hasNextPage hasPreviousPage }
+  }
+}
+
+query BuscarEnCatalogo($texto: String! = "a", $ocultarMarca: Boolean! = false) {
+  searchCatalog(text: $texto) {
+    __typename
+    ... on Product { id sku name }
+    ... on Category { id name parent { id } }
+    ... on Brand @skip(if: $ocultarMarca) { id name website }
+  }
+  categories { id name children { id name } }
+}
+
+query InformeDeInventario($filtro: ReportFilter) {
+  catalogReport(filter: $filtro) {
+    currency totalStockValue
+    categories { categoryId categoryName productCount units stockValue averagePrice }
+    inventoryRanking { sku rankInCategory unitPrice units aboveCategoryAverage }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "graphql-referencia",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "componer": "node componer.mjs",
+    "contrato:validar": "node contrato.mjs",
+    "codigo:generar": "graphql-codegen --config codegen.mjs",
+    "manifiesto:generar": "node manifiesto.mjs",
+    "verificar": "npm run componer && npm run contrato:validar && npm run codigo:generar && npm run manifiesto:generar",
+    "prueba:router": "node prueba-router.mjs"
+  },
+  "devDependencies": {
+    "@apollo/composition": "2.14.5",
+    "@apollo/federation-internals": "2.14.5",
+    "@graphql-codegen/cli": "8.0.0",
+    "@graphql-codegen/client-preset": "7.0.1",
+    "@graphql-inspector/core": "9.1.0",
+    "graphql": "17.1.0",
+    "yaml": "^2.8.0"
+  }
+}

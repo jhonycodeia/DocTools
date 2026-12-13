@@ -1,0 +1,201 @@
+extend schema @link(
+  url: "https://specs.apollo.dev/federation/v2.7"
+  import: ["@key", "@external", "@requires", "@provides"]
+)
+
+"""Instante con desfase horario según ISO 8601."""
+scalar DateTime
+
+"""Entero de 64 bits para secuencias que pueden superar GraphQL Int."""
+scalar Long
+
+type Query {
+  """Lista pedidos visibles para el usuario autenticado, con filtros y orden estable."""
+  orders(filter: OrderFilter, limit: Int = 20): [Order!]!
+  """Busca un pedido visible por su identificador."""
+  order(id: ID!): Order
+  """Clasifica las ventas por producto. Requiere el rol ADMIN."""
+  orderSalesReport(filter: SalesReportFilter): [OrderSalesRow!]!
+}
+
+type Mutation {
+  """Crea un pedido, reserva inventario y registra un evento en una sola transacción."""
+  checkout(input: CheckoutInput!): CheckoutResult!
+  """Aplica una transición con versión esperada. Requiere el rol ADMIN."""
+  changeOrderStatus(input: ChangeOrderStatusInput!): ChangeOrderStatusResult!
+}
+
+type Subscription {
+  """Emite eventos de pedidos propios, o todos para ADMIN. Admite filtros y repetición."""
+  orderEvents(filter: OrderEventFilter): OrderEvent!
+  """Emite solo los cambios de estado del pedido y cursor indicados."""
+  orderStatusChanged(orderId: ID!, afterSequence: Long): OrderStatusChanged!
+}
+
+"""Compra de un cliente, con instantánea de importes y destino."""
+type Order {
+  id: ID!
+  customer: String!
+  status: OrderStatus!
+  version: Int!
+  createdAt: DateTime!
+  shipping: ShippingAddress!
+  lines: [OrderLine!]!
+  totalCents: Long!
+  currency: String!
+}
+
+"""Detalle de compra con precio y surtido congelados al confirmar."""
+type OrderLine {
+  productId: ID!
+  unitPriceCents: Int!
+  quantity: Int!
+  subtotalCents: Long!
+  """La bodega coincide con la réplica de la oferta de catálogo usada para el surtido."""
+  product: Product! @provides(fields: "warehouseCode")
+}
+
+"""Referencia al producto de Catálogo, enriquecida por este subgrafo."""
+type Product @key(fields: "id") {
+  id: ID!
+  weightGrams: Int! @external
+  warehouseCode: String! @external
+  """Tarifa orientativa basada en el peso que proporciona Catálogo. Puede quedar indisponible."""
+  shippingEstimateCents: Int @requires(fields: "weightGrams")
+}
+
+"""Dirección de envío conservada en el pedido."""
+type ShippingAddress {
+  recipient: String!
+  street: String!
+  city: String!
+  country: String!
+  instructions: String
+}
+
+enum OrderStatus {
+  PLACED
+  PAID
+  SHIPPED
+  CANCELLED
+}
+
+enum OrderSort {
+  NEWEST
+  OLDEST
+  TOTAL_DESC
+}
+
+input OrderFilter {
+  status: OrderStatus
+  createdSince: DateTime
+  sort: OrderSort = NEWEST
+}
+
+input CheckoutInput {
+  """Clave opaca y estable por cliente y compra. Reutilizar al reintentar."""
+  idempotencyKey: ID!
+  shipping: ShippingInput!
+  items: [CheckoutLineInput!]!
+}
+
+input ShippingInput {
+  recipient: String!
+  street: String!
+  city: String!
+  """Código de dos letras mayúsculas."""
+  country: String!
+  instructions: String
+}
+
+input CheckoutLineInput {
+  productId: ID!
+  quantity: Int!
+}
+
+input ChangeOrderStatusInput {
+  orderId: ID!
+  expectedVersion: Int!
+  status: OrderStatus!
+}
+
+union CheckoutResult = CheckoutSuccess | OrderError
+union ChangeOrderStatusResult = OrderStatusSuccess | OrderError
+
+type CheckoutSuccess {
+  order: Order!
+  """Indica que una compra previa con la misma clave ya había terminado."""
+  replayed: Boolean!
+}
+
+type OrderStatusSuccess {
+  order: Order!
+}
+
+type OrderError {
+  code: OrderErrorCode!
+  message: String!
+  productId: ID
+  currentVersion: Int
+}
+
+enum OrderErrorCode {
+  IDEMPOTENCY_CONFLICT
+  PRODUCT_UNAVAILABLE
+  INSUFFICIENT_STOCK
+  ORDER_NOT_FOUND
+  VERSION_CONFLICT
+  INVALID_TRANSITION
+}
+
+"""Evento ordenado y confirmado en la base de datos junto al pedido."""
+interface OrderEvent {
+  sequence: Long!
+  orderId: ID!
+  occurredAt: DateTime!
+  kind: OrderEventKind!
+}
+
+type OrderPlaced implements OrderEvent {
+  sequence: Long!
+  orderId: ID!
+  occurredAt: DateTime!
+  kind: OrderEventKind!
+  totalCents: Long!
+}
+
+type OrderStatusChanged implements OrderEvent {
+  sequence: Long!
+  orderId: ID!
+  occurredAt: DateTime!
+  kind: OrderEventKind!
+  previousStatus: OrderStatus!
+  status: OrderStatus!
+  version: Int!
+}
+
+enum OrderEventKind {
+  PLACED
+  STATUS_CHANGED
+}
+
+input OrderEventFilter {
+  orderId: ID
+  kinds: [OrderEventKind!]
+  """Repite a partir de un cursor exclusivo. Sin cursor, observa eventos futuros."""
+  afterSequence: Long
+}
+
+input SalesReportFilter {
+  createdSince: DateTime
+  limit: Int = 20
+}
+
+"""Resultado de agrupar y clasificar los pedidos activos por producto."""
+type OrderSalesRow {
+  productId: ID!
+  orderCount: Long!
+  units: Long!
+  totalCents: Long!
+  salesRank: Long!
+}

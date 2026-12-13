@@ -1,0 +1,48 @@
+server:
+  port: ${PEDIDOS_PUERTO:8082}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+
+spring:
+  application:
+    name: pedidos
+  datasource:
+    url: ${PEDIDOS_JDBC_URL:jdbc:h2:mem:pedidos;DB_CLOSE_DELAY=-1}
+    username: sa
+    password:
+  graphql:
+    graphiql:
+      enabled: true
+    websocket:
+      path: /graphql
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    admin:
+      auto-create: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 3000
+        request.timeout.ms: 2000
+        delivery.timeout.ms: 5000
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: latest
+
+pedidos:
+  kafka:
+    topic: ${PEDIDOS_KAFKA_TOPIC:doctools.pedidos.eventos.v1}
+  tarifas:
+    base-url: ${PEDIDOS_TARIFAS_BASE_URL:}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: kafka
+  kafka:
+    admin:
+      auto-create: true

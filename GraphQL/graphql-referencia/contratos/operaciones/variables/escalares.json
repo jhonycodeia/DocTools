@@ -1,0 +1,22 @@
+{
+  "input": {
+    "id": 1001,
+    "text": "Teclado",
+    "count": 24,
+    "rating": 4.75,
+    "active": true,
+    "optionalText": null,
+    "date": "2026-12-13",
+    "timestamp": "2026-12-13T09:30:00-05:00",
+    "exactAmount": "129900.45",
+    "largeCount": 4500000000,
+    "traceId": "c5e25ca9-1e42-46e8-8ae3-4eafcfaae46b",
+    "website": "https://example.com/catalogo",
+    "metadata": { "etiquetas": ["oferta", "local"], "promocion": true },
+    "status": "ACTIVE",
+    "optionalList": ["negro", null],
+    "requiredList": [null, "blanco"],
+    "optionalListOfRequiredItems": [],
+    "matrix": [[1, 2], [3]]
+  }
+}

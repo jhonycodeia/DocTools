@@ -1,0 +1,10 @@
+# Fragmento para incorporar a router.yaml cuando se habilite GraphOS.
+subscription:
+  enabled: true
+  mode:
+    passthrough:
+      subgraphs:
+        pedidos:
+          path: /graphql
+          # En Router, graphql_ws designa el protocolo de red graphql-transport-ws.
+          protocol: graphql_ws

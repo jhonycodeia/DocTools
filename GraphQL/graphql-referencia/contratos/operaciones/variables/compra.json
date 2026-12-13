@@ -1,0 +1,7 @@
+{
+  "input": {
+    "idempotencyKey": "compra-manual-1",
+    "shipping": { "recipient": "Ana", "street": "Calle 10", "city": "Bogotá", "country": "CO" },
+    "items": [{ "productId": "p-keyboard", "quantity": 1 }]
+  }
+}

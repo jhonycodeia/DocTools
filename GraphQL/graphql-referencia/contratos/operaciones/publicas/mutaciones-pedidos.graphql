@@ -1,0 +1,18 @@
+mutation Comprar($input: CheckoutInput!) {
+  checkout(input: $input) {
+    __typename
+    ... on CheckoutSuccess {
+      replayed
+      order { id status version totalCents lines { productId quantity product { id warehouseCode } } }
+    }
+    ... on OrderError { code message productId currentVersion }
+  }
+}
+
+mutation CambiarEstado($input: ChangeOrderStatusInput!) {
+  changeOrderStatus(input: $input) {
+    __typename
+    ... on OrderStatusSuccess { order { id status version lines { productId quantity } } }
+    ... on OrderError { code message currentVersion }
+  }
+}

@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!servicios/catalogo/
+!servicios/catalogo/target/
+!servicios/catalogo/target/catalogo-1.0.0-SNAPSHOT.jar
+!servicios/pedidos/
+!servicios/pedidos/target/
+!servicios/pedidos/target/pedidos-1.0.0-SNAPSHOT.jar

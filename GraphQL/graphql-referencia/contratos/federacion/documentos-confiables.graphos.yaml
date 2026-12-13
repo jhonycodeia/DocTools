@@ -1,0 +1,10 @@
+# Fragmento para incorporar a router.yaml con un plan de GraphOS compatible con PQL.
+apq:
+  enabled: false
+persisted_queries:
+  enabled: true
+  local_manifests:
+    - ./target/federacion/operaciones-confiables.json
+  safelist:
+    enabled: true
+    require_id: true

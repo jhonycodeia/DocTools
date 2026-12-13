@@ -1,0 +1,11 @@
+{
+  "input": {
+    "sku": "REF-GRAPHQL-01",
+    "name": "Soporte ajustable",
+    "description": "Ejercicio de alta con entrada anidada.",
+    "categoryId": "c-peripherals",
+    "price": { "amount": "45000.00", "currency": "COP" },
+    "inventory": { "warehouseCode": "BOG-01", "units": 12, "weightGrams": 500 },
+    "status": "ACTIVE"
+  }
+}

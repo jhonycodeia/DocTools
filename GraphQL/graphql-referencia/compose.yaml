@@ -1,0 +1,30 @@
+services:
+  catalogo:
+    build:
+      context: .
+      args:
+        MODULO: catalogo
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+  pedidos:
+    build:
+      context: .
+      args:
+        MODULO: pedidos
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+  router:
+    image: ghcr.io/apollographql/router:v2.19.2
+    command: ["--config", "/referencia/router.yaml", "--supergraph", "/referencia/supergraph.graphql"]
+    environment:
+      ROUTER_LISTEN: 0.0.0.0:4000
+      CATALOGO_GRAPHQL_URL: http://catalogo:8081/graphql
+      PEDIDOS_GRAPHQL_URL: http://pedidos:8082/graphql
+    ports:
+      - "127.0.0.1:4000:4000"
+    volumes:
+      - ./contratos/federacion/router.yaml:/referencia/router.yaml:ro
+      - ./target/federacion/supergraph.graphql:/referencia/supergraph.graphql:ro
+    depends_on:
+      - catalogo
+      - pedidos

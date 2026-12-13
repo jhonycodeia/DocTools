@@ -1,0 +1,364 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable"])
+
+"Importes decimales exactos. Usa variables JSON sin aritmética de coma flotante."
+scalar Decimal
+
+"Entero de 64 bits. Los consumidores JavaScript deben considerar su límite de precisión."
+scalar Long
+
+"Fecha ISO-8601 sin hora ni zona horaria."
+scalar Date
+
+"Fecha y hora ISO-8601 con desplazamiento."
+scalar DateTime
+
+"Identificador universal de 128 bits."
+scalar UUID
+
+"URL absoluta."
+scalar URL
+
+"Documento de estructura libre. Se trata como un valor escalar indivisible."
+scalar JSON
+
+"Transforma un campo de texto a mayúsculas en el subgrafo de catálogo."
+directive @uppercase(source: String!) on FIELD_DEFINITION
+
+directive @oneOf on INPUT_OBJECT
+
+"Raíces de lectura del catálogo. Combina campos en la misma operación con alias y fragmentos."
+type Query {
+  "Localiza un producto por exactamente un identificador."
+  product(by: ProductLocator!): Product
+  "Consulta con filtros combinables, orden estable y paginación por cursor."
+  products(filter: ProductFilter, order: ProductOrder! = ID_ASC, page: PageInput! = { first: 12 }): ProductConnection!
+  "Recorre una categoría hacia sus padres, hijos y productos."
+  category(id: ID!): Category
+  "Lista categorías raíz al omitir el padre."
+  categories(parentId: ID): [Category!]!
+  "Resuelve un tipo concreto partiendo de una interfaz."
+  catalogNode(id: ID!): CatalogNode
+  "Busca varios tipos en una sola operación. Cada resultado usa fragmentos por tipo."
+  searchCatalog(text: String!, first: Int! = 10): [CatalogHit!]!
+  "Ejecuta agregaciones, ventanas y subconsultas SQL con un resultado tipado."
+  catalogReport(filter: ReportFilter): CatalogReport!
+  "Devuelve los valores recibidos para inspeccionar coerción, listas y nulabilidad."
+  echoScalars(input: ScalarInput!): ScalarExample!
+  "Consulta antigua mantenida para aprender a evolucionar contratos."
+  legacyProduct(id: ID!): Product @deprecated(reason: "Usa product(by: { id: ... }).")
+}
+
+"Raíces de escritura. Las selecciones de sus resultados admiten cualquier relación de salida."
+type Mutation {
+  "Inserta un producto a partir de un input anidado y validado."
+  createProduct(input: CreateProductInput!): CatalogMutationPayload!
+  "Aplica un parche, con distinción entre omitir y enviar null en description."
+  patchProduct(id: ID!, expectedVersion: Long!, patch: ProductPatch!): CatalogMutationPayload!
+  "Actualiza inventario con control optimista y un resultado discriminado."
+  adjustStock(input: AdjustStockInput!): StockResult!
+  "Importación atómica. Si cualquier elemento falla, no se escribe ninguno."
+  importProducts(input: ImportProductsInput!): ImportProductsPayload!
+}
+
+"Identidad compartida por los tipos navegables del catálogo."
+interface CatalogNode {
+  "Identificador estable y opaco para el consumidor."
+  id: ID!
+  "Nombre legible."
+  name: String!
+}
+
+"Resultado polimórfico. Usa __typename y fragmentos en Product, Category o Brand."
+union CatalogHit = Product | Category | Brand
+
+"Producto federado que puede resolverse por su clave desde pedidos."
+type Product implements CatalogNode @key(fields: "id") {
+  "Clave de entidad."
+  id: ID!
+  "Identificador comercial único."
+  sku: String!
+  "Nombre legible."
+  name: String!
+  "Nombre transformado por el wiring de una directiva propia."
+  marketingTitle: String! @uppercase(source: "name")
+  "Descripción editable y anulable."
+  description: String
+  "Importe y moneda."
+  price: Money!
+  "Peso empleado por el cálculo federado de transporte."
+  weightGrams: Int!
+  "Código que puede suministrar un segundo subgrafo cuando lo conoce."
+  warehouseCode: String! @shareable
+  "Total de unidades disponibles."
+  stock: Int!
+  "Disponibilidad derivada del estado y de las existencias."
+  inStock: Boolean!
+  "Estado comercial."
+  status: ProductStatus!
+  "Versión requerida por las escrituras concurrentes."
+  version: Long!
+  "Instante de registro UTC."
+  createdAt: DateTime!
+  "Identificador UUID usado para trazabilidad."
+  trackingId: UUID!
+  "Categoría que agrupa el producto."
+  category: Category!
+  "Marca opcional."
+  brand: Brand
+  "Productos relacionados. Permite seguir relaciones recursivas."
+  related: [Product!]!
+}
+
+"Clasificación jerárquica de productos."
+type Category implements CatalogNode {
+  id: ID!
+  name: String!
+  "Descripción opcional visible para los clientes."
+  description: String
+  "Categoría superior, nula en la raíz."
+  parent: Category
+  "Categorías del siguiente nivel, ordenadas por ID."
+  children: [Category!]!
+  "Hasta los primeros 25 productos de esta categoría, ordenados por ID."
+  products: [Product!]!
+}
+
+"Fabricante o sello comercial."
+type Brand implements CatalogNode {
+  id: ID!
+  name: String!
+  "Sitio público de la marca."
+  website: URL
+  "Hasta los primeros 25 productos de esta marca, ordenados por ID."
+  products: [Product!]!
+}
+
+"Objeto valor para importes monetarios."
+type Money {
+  "Cantidad exacta en la moneda indicada."
+  amount: Decimal!
+  "Código de moneda del catálogo."
+  currency: CurrencyCode!
+}
+
+"Monedas admitidas para los importes del catálogo."
+enum CurrencyCode { COP USD EUR }
+
+"Estados que gobiernan el ciclo comercial."
+enum ProductStatus { DRAFT ACTIVE ARCHIVED }
+
+"Ordenamientos del catálogo. Para comparar importes en una misma moneda combina el orden por precio con currency."
+enum ProductOrder { ID_ASC PRICE_ASC PRICE_DESC NAME_ASC }
+
+"Elige un solo criterio de localización."
+input ProductLocator @oneOf {
+  id: ID
+  sku: String
+}
+
+"Filtros combinados mediante AND. La pertenencia a una lista de estados usa OR."
+input ProductFilter {
+  text: String
+  categoryId: ID
+  brandId: ID
+  statuses: [ProductStatus!]
+  minimumPrice: Decimal
+  maximumPrice: Decimal
+  currency: CurrencyCode
+  inStock: Boolean
+}
+
+"El cursor se obtiene de pageInfo y se reutiliza con el mismo orden."
+input PageInput {
+  "Número de resultados de 1 a 50."
+  first: Int! = 12
+  "Omitir para solicitar la primera página."
+  after: String
+}
+
+"Conexión por cursor. Cada borde incluye su propio cursor y nodo."
+type ProductConnection {
+  edges: [ProductEdge!]!
+  pageInfo: PageInfo!
+  "Conteo total con los filtros actuales."
+  totalCount: Long!
+}
+
+"Borde de una conexión de productos."
+type ProductEdge {
+  cursor: String!
+  node: Product!
+}
+
+"Estado de la página devuelta."
+type PageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
+}
+
+"Inputs monetarios validados y almacenados como decimal exacto."
+input MoneyInput {
+  amount: Decimal!
+  currency: CurrencyCode!
+}
+
+"Existencias iniciales y almacén."
+input InitialInventoryInput {
+  warehouseCode: String!
+  units: Int! = 0
+  weightGrams: Int!
+}
+
+"Alta de producto con dos objetos de entrada anidados."
+input CreateProductInput {
+  sku: String!
+  name: String!
+  description: String
+  categoryId: ID!
+  brandId: ID
+  price: MoneyInput!
+  inventory: InitialInventoryInput!
+  status: ProductStatus! = DRAFT
+}
+
+"Campos editables. En description, null elimina el valor y omitir lo conserva."
+input ProductPatch {
+  name: String
+  description: String
+  price: MoneyInput
+  status: ProductStatus
+}
+
+"Ajuste versionado. Los deltas negativos descuentan existencias."
+input AdjustStockInput {
+  productId: ID!
+  expectedVersion: Long!
+  delta: Int!
+}
+
+"Lote de altas sujeto a una única transacción."
+input ImportProductsInput {
+  products: [CreateProductInput!]!
+}
+
+"Problemas esperados de negocio que el consumidor puede manejar como datos."
+type CatalogProblem {
+  code: CatalogProblemCode!
+  message: String!
+  "Se informa cuando la versión enviada está desactualizada."
+  currentVersion: Long
+}
+
+"Códigos de errores de negocio del catálogo."
+enum CatalogProblemCode { NOT_FOUND UNKNOWN_CATEGORY UNKNOWN_BRAND DUPLICATE_SKU VERSION_CONFLICT INVALID_STOCK }
+
+"Resultado común de alta y edición."
+type CatalogMutationPayload {
+  product: Product
+  problems: [CatalogProblem!]!
+}
+
+"Resultado atómico de una importación."
+type ImportProductsPayload {
+  products: [Product!]!
+  problems: [CatalogProblem!]!
+}
+
+"El resultado decide entre un ajuste confirmado y un problema de negocio."
+union StockResult = StockAdjusted | CatalogProblem
+
+"Ajuste persistido y producto resultante."
+type StockAdjusted {
+  previousStock: Int!
+  currentStock: Int!
+  product: Product!
+}
+
+"Parámetros del reporte. La valuación se calcula exclusivamente en la moneda elegida."
+input ReportFilter {
+  currency: CurrencyCode! = COP
+  minimumProducts: Int! = 0
+  activeOnly: Boolean! = true
+}
+
+"Reporte de salud y valoración de las existencias."
+type CatalogReport {
+  currency: CurrencyCode!
+  categories: [CategoryReportRow!]!
+  inventoryRanking: [InventoryRankRow!]!
+  totalStockValue: Decimal!
+}
+
+"Fila del JOIN de categorías y productos con GROUP BY y HAVING."
+type CategoryReportRow {
+  categoryId: ID!
+  categoryName: String!
+  productCount: Long!
+  units: Long!
+  stockValue: Decimal!
+  averagePrice: Decimal
+}
+
+"Fila con ranking por categoría y comparación contra el promedio de la categoría."
+type InventoryRankRow {
+  productId: ID!
+  categoryName: String!
+  sku: String!
+  unitPrice: Decimal!
+  units: Int!
+  rankInCategory: Long!
+  aboveCategoryAverage: Boolean!
+}
+
+"Entrada para ver la coerción de escalares, valores predeterminados y listas."
+input ScalarInput {
+  id: ID! = "ejemplo-001"
+  text: String! = "Hola, GraphQL"
+  count: Int! = 42
+  rating: Float! = 4.25
+  active: Boolean! = true
+  optionalText: String
+  date: Date
+  timestamp: DateTime
+  exactAmount: Decimal
+  largeCount: Long
+  traceId: UUID
+  website: URL
+  metadata: JSON
+  status: ProductStatus! = ACTIVE
+  "Lista en la que el propio valor y cada uno de los elementos admiten null."
+  optionalList: [String]
+  "Lista presente con posiciones que admiten null."
+  requiredList: [String]! = ["uno", null]
+  "Lista opcional de valores presentes."
+  optionalListOfRequiredItems: [String!]
+  "Lista presente con dos niveles sin valores nulos."
+  matrix: [[Int!]!]! = [[1, 2], [3, 4]]
+}
+
+"Valores recibidos. Inspecciona los cuatro casos de nulabilidad aplicados a colecciones."
+type ScalarExample {
+  id: ID!
+  text: String!
+  count: Int!
+  rating: Float!
+  active: Boolean!
+  optionalText: String
+  date: Date
+  timestamp: DateTime
+  exactAmount: Decimal
+  largeCount: Long
+  traceId: UUID
+  website: URL
+  metadata: JSON
+  status: ProductStatus!
+  optionalList: [String]
+  requiredList: [String]!
+  optionalListOfRequiredItems: [String!]
+  requiredListOfRequiredItems: [String!]!
+  matrix: [[Int!]!]!
+}
+

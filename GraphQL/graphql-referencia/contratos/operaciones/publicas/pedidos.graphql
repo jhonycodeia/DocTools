@@ -1,0 +1,26 @@
+query PedidoFederado($id: ID! = "o-demo") {
+  order(id: $id) {
+    id status version totalCents currency
+    shipping { city country instructions }
+    lines {
+      productId quantity unitPriceCents subtotalCents
+      product {
+        id name warehouseCode shippingEstimateCents
+        price { amount currency }
+        category { name parent { name } }
+      }
+    }
+  }
+}
+
+query TarifaPorPeso($id: ID! = "p-keyboard") {
+  product(by: { id: $id }) { id name shippingEstimateCents }
+}
+
+query PedidosFiltrados($filtro: OrderFilter, $limite: Int = 10) {
+  orders(filter: $filtro, limit: $limite) { id status version createdAt totalCents }
+}
+
+query InformeDeVentas($filtro: SalesReportFilter) {
+  orderSalesReport(filter: $filtro) { productId orderCount units totalCents salesRank }
+}

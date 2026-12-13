@@ -1,0 +1,26 @@
+server:
+  address: 127.0.0.1
+  port: ${CATALOGO_PORT:8081}
+spring:
+  application:
+    name: catalogo
+  datasource:
+    url: jdbc:h2:mem:catalogo;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:sql/catalogo-schema.sql
+      data-locations: classpath:sql/catalogo-data.sql
+  graphql:
+    graphiql:
+      enabled: true
+  threads:
+    virtual:
+      enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

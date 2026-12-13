@@ -1,0 +1,13 @@
+subscription EventosDePedidos($filtro: OrderEventFilter) {
+  orderEvents(filter: $filtro) {
+    __typename sequence orderId occurredAt kind
+    ... on OrderPlaced { totalCents }
+    ... on OrderStatusChanged { previousStatus status version }
+  }
+}
+
+subscription EstadoDePedido($id: ID!, $despues: Long) {
+  orderStatusChanged(orderId: $id, afterSequence: $despues) {
+    sequence orderId occurredAt previousStatus status version
+  }
+}

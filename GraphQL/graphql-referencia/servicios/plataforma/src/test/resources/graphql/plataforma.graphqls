@@ -1,0 +1,23 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key"])
+
+type Query {
+  nodo(first: Int): Nodo!
+  zonaAdmin: String
+}
+
+type Mutation {
+  confirmar(input: Confirmacion!): String
+}
+
+type Subscription {
+  avisoAdmin: String!
+}
+
+type Nodo @key(fields: "id") {
+  id: ID!
+  hijo: Nodo!
+}
+
+input Confirmacion {
+  codigo: String!
+}

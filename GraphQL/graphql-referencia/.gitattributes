@@ -1,0 +1,4 @@
+*.graphql text eol=lf
+*.graphqls text eol=lf
+mvnw text eol=lf
+*.cmd text eol=crlf
