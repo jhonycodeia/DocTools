@@ -11,6 +11,22 @@ cd .\graphql-referencia
 .\mvnw.cmd -B -ntp clean verify
 ```
 
+## Desplegar todo y probarlo con Postman
+
+Desde la raíz del repositorio, prepara los JAR, compón el supergraph y levanta Catálogo, Pedidos y Apollo Router:
+
+```powershell
+cd .\graphql-referencia
+.\mvnw.cmd -B -ntp clean verify
+npm --prefix herramientas ci
+npm --prefix herramientas run verificar
+docker compose up --build -d
+```
+
+Envía consultas y mutaciones a `http://127.0.0.1:4000/graphql`; Apollo Router decide si necesita Catálogo (`8081`), Pedidos (`8082`) o ambos. Para las suscripciones locales, conecta Postman por WebSocket a `ws://127.0.0.1:8082/graphql`. La autenticación es Basic Auth (`cliente` / `cliente-local` o `admin` / `admin-local`); no hay endpoint de login ni token JWT.
+
+La [guía completa de Postman y despliegue](graphql-referencia/docs/postman-y-despliegue.md) explica los requisitos, el modo Docker y el modo manual, y contiene cada operación con su nombre, tipo, endpoint, documento GraphQL, variables y credenciales.
+
 Para ver la estructura de cada carpeta, abre los README dentro de `graphql-referencia/servicios`, `graphql-referencia/contratos`, `graphql-referencia/docs` y `graphql-referencia/herramientas`.
 
 ## GraphQL en breve

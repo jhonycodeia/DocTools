@@ -3,6 +3,7 @@
 | Documento | Cuándo abrirlo |
 | --- | --- |
 | [Ejercicios](ejercicios.md) | Para escoger una consulta, mutación o suscripción y saltar al código que la resuelve. |
+| [Postman y despliegue](postman-y-despliegue.md) | Para levantar el proyecto completo, autenticar y enviar todas las peticiones de ejemplo. |
 | [Arquitectura](arquitectura.md) | Para entender los servicios, las dependencias y los límites de datos. |
 | [Federación](federacion.md) | Para componer subgrafos, estudiar directivas y ver un plan real del router. |
 | [Seguridad](seguridad.md) | Para autenticación, roles, límites de consultas, cachés y APQ. |

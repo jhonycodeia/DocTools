@@ -11,18 +11,68 @@ Catálogo y Pedidos son aplicaciones Spring Boot independientes. Apollo Router o
 
 Las carpetas principales incluyen un README propio que explica su contenido y por dónde empezar. El mapa está en [servicios](servicios/README.md), [contratos](contratos/README.md), [Federation](contratos/federacion/README.md), [operaciones](contratos/operaciones/README.md), [documentación](docs/README.md) y [herramientas](herramientas/README.md).
 
-## Arranque local
+## Despliegue completo paso a paso
 
-Necesitas JDK 25. El Maven Wrapper descarga la distribución fijada y verifica su checksum. Para componer, generar el cliente TypeScript o ejecutar la prueba del gateway necesitas también Node.js 24 LTS y npm. Redis, Kafka y Docker son opcionales para los ejercicios básicos.
+La forma más sencilla de levantar los dos subgrafos y Apollo Router es Docker Compose. Los ejemplos básicos usan H2 en memoria y no necesitan Redis ni Kafka. Para los ejercicios GraphQL, el cliente apunta al router en el puerto `4000`; el router decide si llama a Catálogo (`8081`), Pedidos (`8082`) o a ambos. Las suscripciones locales se conectan por WebSocket a Pedidos en `8082`. La [guía de Postman](docs/postman-y-despliegue.md) contiene todas las peticiones, variables, cuerpos, credenciales y destinos.
 
-Desde `graphql-referencia/`, ejecuta en PowerShell. En Linux o macOS usa `sh ./mvnw` en lugar de `.\mvnw.cmd`.
+### Requisitos
+
+- JDK 25.
+- Node.js 24 LTS o posterior y npm.
+- Docker Desktop o Docker Engine con Docker Compose.
+
+Comprueba las herramientas desde PowerShell en la raíz de este repositorio:
 
 ```powershell
+cd .\graphql-referencia
 java -version
-.\mvnw.cmd -B -ntp clean verify
+node --version
+npm --version
+docker compose version
 ```
 
-Abre dos terminales con ese mismo directorio de trabajo y ejecuta un comando en cada una.
+### Compilar, verificar y componer el esquema
+
+El primer comando ejecuta compilación y pruebas de los módulos Java. Luego npm instala las herramientas de composición y verificación del contrato. `npm run verificar` genera los SDL compuestos que usará el router y valida las operaciones de ejemplo.
+
+```powershell
+.\mvnw.cmd -B -ntp clean verify
+npm --prefix herramientas ci
+npm --prefix herramientas run verificar
+```
+
+El archivo necesario para levantar Apollo Router queda en `target/federacion/supergraph.graphql`; es generado, no debe editarse manualmente.
+
+### Levantar los tres contenedores
+
+```powershell
+docker compose up --build -d
+docker compose ps
+docker compose logs -f router
+```
+
+Cuando Catálogo, Pedidos y Router estén ejecutándose, las direcciones disponibles son:
+
+| Componente | URL | Uso |
+| --- | --- | --- |
+| Apollo Router | `http://127.0.0.1:4000/graphql` | Consultas y mutaciones; también operaciones federadas. Es el destino recomendado para Postman. |
+| Catálogo | `http://127.0.0.1:8081/graphql` | Probar Catálogo sin pasar por el gateway. GraphiQL está en `/graphiql`. |
+| Pedidos | `http://127.0.0.1:8082/graphql` | Probar Pedidos sin pasar por el gateway. GraphiQL está en `/graphiql`. |
+| WebSocket de Pedidos | `ws://127.0.0.1:8082/graphql` | Suscripciones con el subprotocolo `graphql-transport-ws`. |
+
+En Postman selecciona **Basic Auth** y usa `cliente` / `cliente-local` para operaciones ordinarias o `admin` / `admin-local` para operaciones administrativas. No hay endpoint de login ni JWT: el encabezado HTTP Basic se envía en cada petición y el router lo reenvía. Consulta [Postman y despliegue](docs/postman-y-despliegue.md) para los 18 cuerpos GraphQL y los pasos de WebSocket.
+
+Para detener los servicios:
+
+```powershell
+docker compose down
+```
+
+H2 vive en memoria. Al recrear los contenedores, los datos modificados se pierden y se vuelven a cargar las semillas. Si modificas Java, repite `mvnw clean verify`; si modificas SDL, repite `npm --prefix herramientas run verificar`; luego recrea con `docker compose up --build -d`.
+
+### Alternativa: iniciar los procesos manualmente
+
+Después de compilar y componer el supergraph con los pasos anteriores, abre tres terminales desde `graphql-referencia/` y deja cada proceso corriendo:
 
 ```powershell
 java -jar servicios/catalogo/target/catalogo-1.0.0-SNAPSHOT.jar
@@ -32,19 +82,19 @@ java -jar servicios/catalogo/target/catalogo-1.0.0-SNAPSHOT.jar
 java -jar servicios/pedidos/target/pedidos-1.0.0-SNAPSHOT.jar
 ```
 
-Activa Redis agregando `--spring.profiles.active=redis` a ambos comandos cuando Redis escuche en `localhost:6379`. Para usar también Kafka en Pedidos, usa `--spring.profiles.active=redis,kafka`. Los almacenes de verdad de los casos locales son dos bases H2 distintas, creadas y pobladas al arrancar. [Perfiles y garantías](docs/datos-y-eventos.md).
-
-## Arranque del gateway
+Instala el [binario oficial de Apollo Router 2.19.2](https://github.com/apollographql/router/releases/tag/v2.19.2) y ejecuta:
 
 ```powershell
-npm --prefix herramientas ci
-npm --prefix herramientas run verificar
 router --dev --config contratos/federacion/router.yaml --supergraph target/federacion/supergraph.graphql
 ```
 
-Instala el [binario oficial de Apollo Router 2.19.2](https://github.com/apollographql/router/releases/tag/v2.19.2) o usa `docker compose up --build` después de empaquetar los JAR y componer el esquema. La opción Docker levanta los dos subgrafos y el router en su propia red. Si ya tienes un router nativo escuchando en 4000, detenlo antes de activar Compose.
+El `--dev` facilita la inspección de planes. Si no inicias el router, puedes probar cada servicio por su propio puerto, pero no las operaciones que necesitan datos de ambos subgrafos. Para validar el router y observar un plan, ejecuta en otra terminal:
 
-Ejecuta en otra terminal `npm --prefix herramientas run prueba:router -- --plan` si arrancaste el router nativo con `--dev`, o `npm --prefix herramientas run prueba:router` con Compose. La prueba consulta `o-demo`, revisa que el grafo devuelva datos de ambos subgrafos y prueba APQ.
+```powershell
+npm --prefix herramientas run prueba:router -- --plan
+```
+
+Redis y Kafka son opcionales y no los levanta el Compose básico. Se habilitan con perfiles Spring cuando los servicios Redis y Kafka ya están disponibles localmente. Revisa [datos y eventos](docs/datos-y-eventos.md) para configurarlos.
 
 ## Primera petición desde PowerShell
 
@@ -71,6 +121,7 @@ Para usar el explorador de esquemas, abre [GraphiQL de Catálogo](http://127.0.0
 5. [Seguridad, cachés y documentos persistidos](docs/seguridad.md)
 6. [H2, Redis, Kafka, suscripciones y resiliencia](docs/datos-y-eventos.md)
 7. [Contratos, generación de código y pruebas](docs/contratos-y-pruebas.md)
+8. [Despliegue paso a paso y todas las peticiones para Postman](docs/postman-y-despliegue.md)
 
 Spring Boot 4.2.0 administra las versiones compatibles de Spring Framework 7.1, Spring for GraphQL 2.1, Spring Security, Spring Kafka, H2, JUnit y Mockito. Las versiones no administradas se fijan en los POM de cada módulo. [Notas oficiales de Spring Boot 4.2](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.2-Release-Notes).
 
