@@ -1,48 +1,67 @@
 # JUnit Jupiter y Mockito en Java 25
 
-Usa esta guía para localizar una anotación, recordar cuándo conviene usarla y abrir una prueba que puedes ejecutar y modificar. El comentario encima de cada prueba explica qué comportamiento verifica.
+Este módulo reúne ejemplos ejecutables de JUnit Jupiter, JUnit Platform, Mockito y Spring Boot. El código de los ejercicios está en [src/main/java](src/main/java/). Las pruebas comentadas están en [src/test/java](src/test/java/).
+
+## Preparar y ejecutar
+
+Instala un **JDK 25** y abre una terminal en `JunitJupiterMockito`, junto al `pom.xml`. El wrapper usa la distribución de Maven fijada por el proyecto y la descarga en la primera ejecución. Esa descarga y la resolución inicial de dependencias requieren acceso a los repositorios de Maven. Las pruebas usan H2 en memoria, archivos temporales y servidores HTTP locales según el ejemplo.
+
+Comprueba que la salida de `mvnw -v` muestre Java 25. El wrapper puede usar el JDK de `JAVA_HOME` aunque `java -version` muestre otro en el `PATH`.
+
+```powershell
+.\mvnw.cmd -v
+.\mvnw.cmd clean verify
+```
+
+```bash
+sh ./mvnw -v
+sh ./mvnw clean verify
+```
+
+### Elegir qué ejecutar
+
+| Tarea | PowerShell |
+| --- | --- |
+| Compilar producción y pruebas | `.\mvnw.cmd test-compile` |
+| Pruebas `*Test` (Surefire) | `.\mvnw.cmd test` |
+| Una clase de pruebas | `.\mvnw.cmd test '-Dtest=LibrosControllerTest'` |
+| Un método concreto | `.\mvnw.cmd test '-Dtest=LibrosControllerTest#devuelve404SiNoExiste'` |
+| Pruebas con `@Tag("spring")` | `.\mvnw.cmd test '-Dgroups=spring'` |
+| Pruebas unitarias y la integración HTTP `CatalogoHttpIT` | `.\mvnw.cmd verify '-Dit.test=CatalogoHttpIT'` |
+| Suite de Platform | `.\mvnw.cmd test '-Dtest=SuiteDeCatalogoTest'` |
+| Versiones resueltas | `.\mvnw.cmd dependency:tree '-Dincludes=org.junit.jupiter:*,org.junit.platform:*,org.mockito:*,org.springframework:*'` |
+
+En Linux y macOS, usa `sh ./mvnw` en los mismos comandos.
+
+### Consultar resultados
+
+`clean verify` elimina los resultados anteriores, compila, ejecuta las pruebas `*Test`, empaqueta el módulo y ejecuta las pruebas de integración `*IT`. El nombre del complemento Maven en la salida indica qué fase produjo el resultado.
+
+| Resultado | Ubicación |
+| --- | --- |
+| Pruebas unitarias (Surefire) | `target/surefire-reports/` |
+| Pruebas de integración (Failsafe) | `target/failsafe-reports/` |
+| Cobertura de JaCoCo | `target/site/jacoco/index.html` |
+
+### Ejecutar desde el IDE
+
+En IntelliJ IDEA, abre `JunitJupiterMockito/pom.xml` como proyecto Maven. Selecciona el JDK 25 para el proyecto y para el ejecutor de Maven. Al ejecutar las pruebas con Maven, se aplica la configuración de agentes del proyecto.
+
+Si el IDE lanza las pruebas Mockito directamente, agrega `-javaagent:/ruta/al/mockito-core-5.25.0.jar` a las opciones de la JVM. Para la prueba que suprime un inicializador estático, añade también `-Dmockito.suppress.clinit=dev.junitguia.mockito.InicializadorEstaticoFixture`.
+
+## Versiones
 
 | Herramienta | Versión | Uso |
 | --- | --- | --- |
 | Java | 25 | Compilación y ejecución |
-| Spring Boot | 4.2.0 | Sitúa los ejemplos de integración y administra las dependencias |
+| Spring Boot | 4.2.0 | Autoconfiguración y gestión de dependencias |
 | Spring Framework | 7.1.0 | TestContext, MVC y clientes de prueba |
 | JUnit Jupiter y Platform | 6.1.3 | Anotaciones, motor, extensiones, suites y ejecución |
 | Mockito | 5.25.0 | Dobles, stubbing, verificaciones y extensión de Jupiter |
 | Maven Wrapper / Maven | 3.3.4 / 3.10.3 | Compilación y ejecución reproducibles |
 | JaCoCo | 0.8.16 | Informe de cobertura de las clases de ejemplo |
 
-Spring Boot fija las versiones de Spring Framework y JUnit. La propiedad `mockito.version` actualiza juntos `mockito-core` y `mockito-junit-jupiter`. [Versiones de Spring Boot](https://docs.spring.io/spring-boot/appendix/dependency-versions/coordinates.html) · [Javadoc de JUnit](https://docs.junit.org/6.1.3/api/) · [Mockito 5.25.0](https://github.com/mockito/mockito/releases/tag/v5.25.0)
-
-## Ejecutar
-
-Abre una consola dentro de esta carpeta. Si el equipo tiene varios JDK, comprueba la versión que ve Maven con `mvnw -v`. En la primera ejecución, el wrapper descarga Maven y las dependencias de Maven Central. Las pruebas usan memoria, archivos temporales y un servidor local para el ejemplo HTTP.
-
-```powershell
-java -version
-.\mvnw.cmd -v
-.\mvnw.cmd clean verify
-```
-
-```bash
-java -version
-sh ./mvnw -v
-sh ./mvnw clean verify
-```
-
-| Quiero ejecutar | PowerShell |
-| --- | --- |
-| Pruebas `*Test` (Surefire) | `.\mvnw.cmd test` |
-| Una clase de pruebas | `.\mvnw.cmd test '-Dtest=LibrosControllerTest'` |
-| Un método concreto | `.\mvnw.cmd test '-Dtest=LibrosControllerTest#devuelve404SiNoExiste'` |
-| Pruebas con `@Tag("spring")` | `.\mvnw.cmd test '-Dgroups=spring'` |
-| Integración HTTP `*IT` (Failsafe) | `.\mvnw.cmd verify '-Dit.test=CatalogoHttpIT'` |
-| Suite de Platform | `.\mvnw.cmd test '-Dtest=SuiteDeCatalogoTest'` |
-| Versiones resueltas | `.\mvnw.cmd dependency:tree '-Dincludes=org.junit.jupiter:*,org.junit.platform:*,org.mockito:*,org.springframework:*'` |
-
-`verify` ejecuta primero `*Test` y luego `*IT`. Los informes XML y de texto quedan en `target/surefire-reports/` y `target/failsafe-reports/`. Abre `target/site/jacoco/index.html` para consultar la cobertura. Usa `clean verify` para generar los informes desde cero.
-
-Maven configura Mockito como `-javaagent` en la JVM de pruebas. En el IDE, delegar la ejecución a Maven aplica la misma configuración. Para lanzar una prueba Mockito directamente desde el IDE, agrega a sus opciones de JVM `-javaagent:/ruta/al/mockito-core-5.25.0.jar`. El ejemplo que suprime un inicializador requiere también `-Dmockito.suppress.clinit=dev.junitguia.mockito.InicializadorEstaticoFixture` desde el arranque.
+Spring Boot administra las versiones de Spring Framework y JUnit. La propiedad `mockito.version` fija la versión de `mockito-core` y `mockito-junit-jupiter`. [POM](pom.xml) · [Configuración del Maven Wrapper](.mvn/wrapper/maven-wrapper.properties) · [Javadoc de JUnit](https://docs.junit.org/6.1.3/api/) · [Mockito 5.25.0](https://github.com/mockito/mockito/releases/tag/v5.25.0)
 
 ## Encontrar el ejemplo adecuado
 

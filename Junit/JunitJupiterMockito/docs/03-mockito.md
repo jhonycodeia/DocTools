@@ -1,6 +1,6 @@
 # Mockito con JUnit Jupiter
 
-[Volver al índice](../README.md)
+[Volver a la guía](../README.md)
 
 Mockito crea dobles para controlar el entorno de una prueba. **Stubbing** es programar qué hace el doble cuando se invoca un método. **Verificación** es comprobar si el código bajo prueba realizó una llamada. Las aserciones de Jupiter comprueban resultados, excepciones y estado.
 
@@ -14,7 +14,7 @@ Ubícate en la carpeta que contiene el `pom.xml`.
 ```
 
 ```bash
-./mvnw '-Dtest=dev.junitguia.mockito.*Test' test
+sh ./mvnw '-Dtest=dev.junitguia.mockito.*Test' test
 ```
 
 | Quiero recordar | Ejemplo ejecutable |
@@ -38,7 +38,7 @@ Ubícate en la carpeta que contiene el `pom.xml`.
 | `@MockitoSettings(strictness = Strictness.STRICT_STUBS)` | Registra la extensión mediante una meta-anotación y configura el nivel de validación. `STRICT_STUBS` es el valor predeterminado de la extensión. |
 | `@Mock` | Crea mocks en campos y parámetros de constructor o método. Admite `name`, `answer`, `stubOnly`, `extraInterfaces`, `serializable`, `strictness`, `mockMaker` y `withoutAnnotations`. Usa `strictness` en lugar del atributo obsoleto `lenient`. |
 | `@Spy` | Inicializa un campo que conserva el comportamiento real. Puedes aportar la instancia, por ejemplo `@Spy List<String> preguntas = new ArrayList<>();`. |
-| `@InjectMocks` | Crea o completa el objeto bajo prueba usando mocks y spies declarados. Intenta constructor, setters y campos. Para candidatos del mismo tipo puede usar nombres al inyectar propiedades y campos. La construcción manual es explícita y permite controlar cada dependencia. |
+| `@InjectMocks` | Crea o completa el objeto bajo prueba usando mocks y spies declarados. Resuelve los parámetros del constructor por tipo. La inyección por setters o campos también puede usar el nombre entre candidatos del mismo tipo. Si el constructor tiene varios candidatos del mismo tipo, construye el objeto explícitamente para elegir cada dependencia. |
 | `@Captor` | Inicializa un `ArgumentCaptor<T>`, incluso cuando `T` es genérico. |
 | `@DoNotMock(reason = "...")` | Declara una política sobre un tipo. Mockito informa el motivo si alguien intenta simularlo. |
 | `MockitoAnnotations.openMocks(instancia)` | Inicialización manual de campos anotados. Mantén abierto el `AutoCloseable` durante la prueba. |

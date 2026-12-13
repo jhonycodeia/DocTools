@@ -1,5 +1,7 @@
 # JUnit Platform
 
+[Volver a la guía](../README.md)
+
 Platform coordina el descubrimiento y la ejecución de motores. Jupiter es el motor de las pruebas Java de esta guía. Surefire, Failsafe y el IDE actúan como clientes de la plataforma.
 
 ## Suite, Launcher y Engine Test Kit

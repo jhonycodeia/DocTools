@@ -1,5 +1,7 @@
 # Pruebas con Spring Boot 4 y Spring Framework 7
 
+[Volver a la guía](../README.md)
+
 El catálogo de ejemplo tiene un controlador HTTP, un servicio, un repositorio JPA y un cliente saliente. Cada prueba arranca la parte de Spring que necesita para comprobar su contrato. [Código del catálogo](../src/main/java/dev/junitguia/spring/)
 
 | Si necesitas comprobar… | Usa… | Ejemplo |

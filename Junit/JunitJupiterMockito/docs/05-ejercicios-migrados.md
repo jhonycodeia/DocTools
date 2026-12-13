@@ -1,5 +1,7 @@
 # Ejercicios migrados de las carpetas originales
 
+[Volver a la guía](../README.md)
+
 | Carpeta | Ejercicios originales | Ejemplos actualizados |
 | --- | --- | --- |
 | `Junit4` | Fibonacci, aserciones, supuestos, excepciones, orden, categorías, suites, reglas, datos CSV, navegador y contrato SOAP | [Fibonacci](#fibonacci), [JUnit Jupiter](01-junit-jupiter.md), [JUnit Platform](02-junit-platform.md) y [pruebas web de Spring](04-spring.md) |

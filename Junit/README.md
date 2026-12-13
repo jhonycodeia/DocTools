@@ -1,12 +1,15 @@
 # Guía de pruebas Java
 
-La [guía práctica de JUnit Jupiter y Mockito](JunitJupiterMockito/README.md) reúne los ejercicios actualizados para Java 25 y Spring Boot 4. Incluye tablas de consulta rápida, ejemplos comentados en español y el [mapa de migración desde los proyectos originales](JunitJupiterMockito/docs/05-ejercicios-migrados.md).
+Practica pruebas unitarias con JUnit Jupiter y Mockito, y pruebas de integración con Spring Boot. El módulo Maven incluye ejercicios de dominio y un catálogo de libros con HTTP y persistencia en H2. [Guía práctica e índice de ejemplos](JunitJupiterMockito/README.md) · [Mapa de migración de los ejercicios originales](JunitJupiterMockito/docs/05-ejercicios-migrados.md)
 
-| Carpeta | Contenido |
-| --- | --- |
-| [JunitJupiterMockito](JunitJupiterMockito/) | Proyecto ejecutable y documentación actual |
+## Inicio rápido
+
+Usa un JDK 25 y ejecuta el Maven Wrapper desde la carpeta que contiene el `pom.xml`. En PowerShell, desde este directorio, ejecuta los siguientes comandos.
 
 ```powershell
 cd JunitJupiterMockito
+.\mvnw.cmd -v
 .\mvnw.cmd clean verify
 ```
+
+`clean verify` compila el proyecto, ejecuta las pruebas unitarias y de integración, y genera los informes. La guía incluye los comandos para Linux y macOS y explica cómo ejecutar una prueba individual. [Cómo preparar y ejecutar el módulo](JunitJupiterMockito/README.md#preparar-y-ejecutar)

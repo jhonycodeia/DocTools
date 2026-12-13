@@ -13,9 +13,10 @@ import org.mockito.quality.Strictness;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.IntSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockingDetails;
@@ -25,7 +26,8 @@ import static org.mockito.Mockito.when;
 
 @MockitoSettings(strictness = Strictness.STRICT_STUBS)
 class AnotacionesMockitoTest {
-    private final RepositorioExamenes mockDeConstructor;
+    // Un tipo distinto evita que este mock compita con el repositorio de @InjectMocks.
+    private final IntSupplier proveedorDeId;
 
     @Mock(name = "repositorioDeExamenes")
     private RepositorioExamenes repositorio;
@@ -42,8 +44,8 @@ class AnotacionesMockitoTest {
     @InjectMocks
     private ServicioExamenes servicio;
 
-    AnotacionesMockitoTest(@Mock RepositorioExamenes mockDeConstructor) {
-        this.mockDeConstructor = mockDeConstructor;
+    AnotacionesMockitoTest(@Mock IntSupplier proveedorDeId) {
+        this.proveedorDeId = proveedorDeId;
     }
 
     /** Combina un stub, el estado real de un spy y el argumento genérico enviado por el servicio real. */
@@ -69,7 +71,7 @@ class AnotacionesMockitoTest {
 
         assertTrue(servicio.publicar(2, List.of()).isEmpty());
 
-        //verify(repositorio).buscar(2);
+        verify(repositorio).buscar(2);
         verifyNoInteractions(bitacora);
     }
 
@@ -78,14 +80,15 @@ class AnotacionesMockitoTest {
     @ValueSource(ints = {5, 8})
     void resuelveMocksDeCampoConstructorYMetodo(int id, @Mock RepositorioExamenes mockDeMetodo) {
         var examen = new Examen(id, "Ciencias");
+        when(proveedorDeId.getAsInt()).thenReturn(id);
         when(mockDeMetodo.buscar(id)).thenReturn(Optional.of(examen));
 
-        assertSame(examen, mockDeMetodo.buscar(id).orElseThrow());
-        assertTrue(mockingDetails(mockDeConstructor).isMock());
+        assertSame(examen, mockDeMetodo.buscar(proveedorDeId.getAsInt()).orElseThrow());
+        assertTrue(mockingDetails(proveedorDeId).isMock());
         assertTrue(mockingDetails(repositorio).isMock());
         assertTrue(mockingDetails(repositorio).getMockCreationSettings().getMockName().toString()
                 .contains("repositorioDeExamenes"));
-        assertFalse(mockDeMetodo == mockDeConstructor || mockDeMetodo == repositorio);
+        assertNotSame(repositorio, mockDeMetodo);
     }
 
     interface RepositorioExamenes {
