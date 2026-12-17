@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: ${GQL_DB_URL:jdbc:postgresql://127.0.0.1:5432/graphql_ejercicios}
+    username: ${GQL_DB_USER:myuser}
+    password: ${GQL_DB_PASSWORD:mypassword}
+  flyway:
+    enabled: true

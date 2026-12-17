@@ -1,0 +1,7 @@
+{
+  "query": "query Siguiente($after: String!) { libros(first: 1, after: $after) { nodes { id titulo } pageInfo { hasNextPage } } }",
+  "operationName": "Siguiente",
+  "variables": {
+    "after": "djE6dG9kb3M6bC0wMQ"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "query": "query LibroFederado { libro(por: {id: \"l-01\"}) { id titulo autor { nombre } resenas { estrellas comentario } } }",
+  "operationName": "LibroFederado"
+}

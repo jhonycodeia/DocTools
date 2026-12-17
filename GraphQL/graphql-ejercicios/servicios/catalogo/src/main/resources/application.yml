@@ -1,0 +1,38 @@
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8091}
+spring:
+  application:
+    name: ejercicios-catalogo
+  graphql:
+    graphiql:
+      enabled: true
+    schema:
+      printer:
+        enabled: true
+    websocket:
+      path: /graphql
+    http:
+      methods: [POST, GET, QUERY]
+      sse:
+        timeout: 30s
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+ejercicios:
+  admin:
+    usuario: ${GQL_ADMIN_USUARIO:admin}
+    clave: ${GQL_ADMIN_CLAVE:admin-local}
+  resenas:
+    url: ${RESENAS_GRAPHQL_URL:http://127.0.0.1:8092/graphql}
+---
+spring:
+  config:
+    activate:
+      on-profile: "!postgres"
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration

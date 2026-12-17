@@ -1,0 +1,20 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.9", import: ["@key"])
+
+type Query {
+  resena(id: ID!): Resena
+  contarResenas(libroId: ID!): Int!
+}
+
+"Reseñas posee este tipo. El catálogo posee los detalles del libro."
+type Resena {
+  id: ID!
+  estrellas: Int!
+  comentario: String!
+  libro: Libro!
+}
+
+type Libro @key(fields: "id") {
+  id: ID!
+  resenas: [Resena!]!
+}

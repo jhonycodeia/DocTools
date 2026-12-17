@@ -1,0 +1,4 @@
+{
+  "query": "query Contrato { __type(name: \"Libro\") { kind name fields(includeDeprecated: true) { name isDeprecated deprecationReason } } }",
+  "operationName": "Contrato"
+}

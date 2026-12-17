@@ -1,0 +1,16 @@
+{
+  "query": "query Entidades($refs: [_Any!]!) { _entities(representations: $refs) { ... on Libro { id titulo } } }",
+  "operationName": "Entidades",
+  "variables": {
+    "refs": [
+      {
+        "__typename": "Libro",
+        "id": "l-01"
+      },
+      {
+        "__typename": "Libro",
+        "id": "l-02"
+      }
+    ]
+  }
+}

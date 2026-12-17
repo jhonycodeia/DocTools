@@ -1,0 +1,7 @@
+{
+  "query": "subscription EnVivo($id: ID) { libroCambiado(id: $id) { tipo libro { id titulo version } } }",
+  "operationName": "EnVivo",
+  "variables": {
+    "id": "l-01"
+  }
+}

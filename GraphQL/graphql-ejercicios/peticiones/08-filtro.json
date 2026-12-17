@@ -1,0 +1,7 @@
+{
+  "query": "query PorGenero($tipo: Genero!) { libros(genero: $tipo) { nodes { id titulo sinopsis } } }",
+  "operationName": "PorGenero",
+  "variables": {
+    "tipo": "FICCION"
+  }
+}

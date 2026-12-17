@@ -1,0 +1,26 @@
+# Router local para interactuar con el supergrafo.
+supergraph:
+  listen: ${env.ROUTER_LISTEN:-127.0.0.1:4090}
+  path: /graphql
+  introspection: true
+
+override_subgraph_url:
+  catalogo: ${env.CATALOGO_GRAPHQL_URL:-http://127.0.0.1:8091/graphql}
+  resenas: ${env.RESENAS_GRAPHQL_URL:-http://127.0.0.1:8092/graphql}
+
+headers:
+  subgraphs:
+    catalogo:
+      request:
+        operations:
+          - propagate:
+              named: authorization
+
+apq:
+  enabled: true
+
+limits:
+  router:
+    http_max_request_bytes: 131072
+    parser_max_recursion: 100
+    parser_max_tokens: 5000

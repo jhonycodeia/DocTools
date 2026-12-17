@@ -1,0 +1,4 @@
+{
+  "query": "query Buscar { buscarResultado(id: \"l-01\") { __typename ... on Libro { titulo } ... on Autor { nombre } } }",
+  "operationName": "Buscar"
+}

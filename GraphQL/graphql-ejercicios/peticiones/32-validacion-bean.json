@@ -1,0 +1,4 @@
+{
+  "query": "mutation Invalida { registrarLibro(entrada: {isbn: \"123\", titulo: \"\", genero: FICCION, publicado: \"2026-02-28\", autorId: \"a-01\"}) { id } }",
+  "operationName": "Invalida"
+}

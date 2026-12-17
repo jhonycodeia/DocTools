@@ -1,0 +1,4 @@
+{
+  "query": "query Contexto { correlacion normal: libro(por: {id:\"l-01\"}) { origen } detalle: vistaLibro(id:\"l-01\") { origen } }",
+  "operationName": "Contexto"
+}

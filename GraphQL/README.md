@@ -1,5 +1,15 @@
 # GraphQL en DocTools
 
+## Banco de ejercicios con Spring Boot 4.2.1
+
+[graphql-ejercicios](graphql-ejercicios/README.md) es el punto de partida para aprender GraphQL desde cero y copiar implementaciones por tema. Usa una biblioteca como dominio para practicar consultas, mutaciones, suscripciones, paginación, DataLoader, errores, PostgreSQL y dos subgrafos federados.
+
+- [Configuración y compilación](graphql-ejercicios/docs/configuracion.md)
+- [Índice de ejercicios, código y peticiones](graphql-ejercicios/docs/ejercicios.md)
+- [Respuestas y evidencias de ejecución](graphql-ejercicios/docs/evidencias/README.md)
+
+## Aplicación GraphQL de referencia
+
 Este repositorio contiene una aplicación de referencia con **Spring Boot 4.2, Java 25 y Spring for GraphQL**. La aplicación está organizada como un reactor Maven con tres módulos bajo `graphql-referencia/servicios`.
 
 Empieza por este README, luego consulta el [mapa del proyecto](graphql-referencia/README.md). El [índice de ejercicios](graphql-referencia/docs/ejercicios.md) enlaza cada ejemplo con su operación y su implementación.

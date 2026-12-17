@@ -1,0 +1,38 @@
+input NuevoLibro {
+  isbn: String!
+  titulo: String!
+  sinopsis: String
+  genero: Genero!
+  publicado: Fecha!
+  autorId: ID!
+}
+
+input ParcheLibro {
+  id: ID!
+  versionEsperada: Int!
+  titulo: String
+  "Omitir conserva la sinopsis. null explícito la borra."
+  sinopsis: String
+}
+
+type Mutation {
+  registrarLibro(entrada: NuevoLibro!): Libro
+  editarLibro(entrada: ParcheLibro!): Libro
+}
+
+enum TipoCambioLibro {
+  ALTA
+  EDICION
+}
+
+type CambioLibro {
+  tipo: TipoCambioLibro!
+  libro: Libro!
+}
+
+type Subscription {
+  "Suscripción finita para aprender el protocolo."
+  pulso(cantidad: Int! = 3): Int!
+  "Solo cambios en vivo. Si se especifica id, filtra por libro."
+  libroCambiado(id: ID): CambioLibro!
+}

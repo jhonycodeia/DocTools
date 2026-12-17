@@ -1,0 +1,4 @@
+{
+  "query": "query Escalar { __type(name: \"Fecha\") { name specifiedByURL } }",
+  "operationName": "Escalar"
+}

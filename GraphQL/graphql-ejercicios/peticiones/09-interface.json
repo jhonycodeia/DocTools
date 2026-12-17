@@ -1,0 +1,4 @@
+{
+  "query": "query Nodos { nodo(id: \"a-01\") { id __typename ... on Autor { nombre } } }",
+  "operationName": "Nodos"
+}

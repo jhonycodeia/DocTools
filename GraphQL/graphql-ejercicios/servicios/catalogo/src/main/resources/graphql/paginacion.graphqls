@@ -1,0 +1,18 @@
+"Paginación hacia delante con cursor opaco y clave estable."
+type LibroConnection {
+  edges: [LibroEdge!]!
+  nodes: [Libro!]!
+  pageInfo: PageInfo!
+}
+
+type LibroEdge {
+  cursor: String!
+  node: Libro!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
+}

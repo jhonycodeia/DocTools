@@ -1,0 +1,4 @@
+{
+  "query": "query Inicio { bienvenido versionApi }",
+  "operationName": "Inicio"
+}

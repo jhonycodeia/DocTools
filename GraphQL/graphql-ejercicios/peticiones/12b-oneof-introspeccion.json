@@ -1,0 +1,4 @@
+{
+  "query": "query TipoEntrada { __type(name: \"BuscarLibro\") { name isOneOf } }",
+  "operationName": "TipoEntrada"
+}

@@ -1,0 +1,7 @@
+{
+  "query": "subscription Pulso($cantidad: Int!) { pulso(cantidad: $cantidad) }",
+  "operationName": "Pulso",
+  "variables": {
+    "cantidad": 3
+  }
+}

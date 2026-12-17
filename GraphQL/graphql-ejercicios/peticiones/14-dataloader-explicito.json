@@ -1,0 +1,4 @@
+{
+  "query": "query AutoresExplicitos { libros { nodes { id autorAlternativo { nombre } } } }",
+  "operationName": "AutoresExplicitos"
+}

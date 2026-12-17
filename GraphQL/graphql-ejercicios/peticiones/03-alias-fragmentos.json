@@ -1,0 +1,8 @@
+{
+  "query": "query Comparar($detalle: Boolean!, $ocultar: Boolean!) {\n  primero: libro(por: {id: \"l-01\"}) { ...Campos sinopsis @include(if: $detalle) }\n  segundo: libro(por: {id: \"l-02\"}) { ...Campos isbn @skip(if: $ocultar) }\n}\nfragment Campos on Libro { id titulo }",
+  "operationName": "Comparar",
+  "variables": {
+    "detalle": true,
+    "ocultar": true
+  }
+}

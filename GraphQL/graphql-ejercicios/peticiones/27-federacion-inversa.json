@@ -1,0 +1,4 @@
+{
+  "query": "query ResenaFederada { resena(id: \"r-01\") { comentario libro { id titulo } } }",
+  "operationName": "ResenaFederada"
+}

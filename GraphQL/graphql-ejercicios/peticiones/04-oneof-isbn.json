@@ -1,0 +1,9 @@
+{
+  "query": "query PorIsbn($por: BuscarLibro!) { libro(por: $por) { id isbn genero } }",
+  "operationName": "PorIsbn",
+  "variables": {
+    "por": {
+      "isbn": "9780000000002"
+    }
+  }
+}

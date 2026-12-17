@@ -1,0 +1,9 @@
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8092}
+spring:
+  application:
+    name: ejercicios-resenas
+  graphql:
+    graphiql:
+      enabled: true

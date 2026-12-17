@@ -1,0 +1,4 @@
+{
+  "query": "query Nulabilidad { ausente: libro(por: {id:\"l-99\"}) { id } presente: libro(por:{id:\"l-02\"}) { id sinopsis } }",
+  "operationName": "Nulabilidad"
+}

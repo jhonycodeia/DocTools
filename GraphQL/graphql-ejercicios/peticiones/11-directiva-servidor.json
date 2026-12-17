@@ -1,0 +1,4 @@
+{
+  "query": "query Destacar { libro(por: {id: \"l-01\"}) { titulo tituloDestacado } }",
+  "operationName": "Destacar"
+}

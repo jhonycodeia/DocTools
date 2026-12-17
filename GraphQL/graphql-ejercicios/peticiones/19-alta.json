@@ -1,0 +1,14 @@
+{
+  "query": "mutation Alta($entrada: NuevoLibro!) { registrarLibro(entrada: $entrada) { id titulo isbn sinopsis version publicado } }",
+  "operationName": "Alta",
+  "variables": {
+    "entrada": {
+      "isbn": "9780000000999",
+      "titulo": "Aprender GraphQL",
+      "sinopsis": "Ejercicio de escritura",
+      "genero": "TECNOLOGIA",
+      "publicado": "2026-12-17",
+      "autorId": "a-01"
+    }
+  }
+}

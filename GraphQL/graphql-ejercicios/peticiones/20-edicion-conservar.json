@@ -1,0 +1,11 @@
+{
+  "query": "mutation Editar($entrada: ParcheLibro!) { editarLibro(entrada: $entrada) { id titulo sinopsis version } }",
+  "operationName": "Editar",
+  "variables": {
+    "entrada": {
+      "id": "l-01",
+      "versionEsperada": 0,
+      "titulo": "Título revisado"
+    }
+  }
+}

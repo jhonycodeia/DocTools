@@ -1,0 +1,16 @@
+{
+  "name": "graphql-ejercicios-herramientas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "componer": "node componer.mjs",
+    "probar": "node verificar-http.mjs"
+  },
+  "devDependencies": {
+    "@apollo/composition": "2.14.5",
+    "@apollo/federation-internals": "2.14.5",
+    "graphql": "17.1.0"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "query": "query LibroPorId($id: ID! = \"l-01\") { libro(por: {id: $id}) { id titulo publicado } }",
+  "operationName": "LibroPorId",
+  "variables": {
+    "id": "l-01"
+  }
+}

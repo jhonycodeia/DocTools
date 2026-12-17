@@ -1,0 +1,4 @@
+{
+  "query": "query Resena { resena(id: \"r-01\") { estrellas comentario libro { id } } contarResenas(libroId: \"l-01\") }",
+  "operationName": "Resena"
+}

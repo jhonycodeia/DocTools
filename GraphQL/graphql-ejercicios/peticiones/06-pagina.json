@@ -1,0 +1,7 @@
+{
+  "query": "query Pagina($first: Int!, $after: String) {\n  libros(first: $first, after: $after) { edges { cursor node { id titulo } } pageInfo { hasNextPage endCursor } }\n}",
+  "operationName": "Pagina",
+  "variables": {
+    "first": 1
+  }
+}

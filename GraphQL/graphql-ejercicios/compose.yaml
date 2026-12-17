@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:18.6
+    profiles: [postgres]
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_DB: graphql_ejercicios
+      POSTGRES_USER: ${GQL_DB_USER:-myuser}
+      POSTGRES_PASSWORD: ${GQL_DB_PASSWORD:-mypassword}
+    volumes:
+      - ejercicios_pg:/var/lib/postgresql
+  router:
+    image: ghcr.io/apollographql/router:v2.19.2
+    profiles: [federacion]
+    command: ["--config", "/ejercicios/router.yaml", "--supergraph", "/ejercicios/supergraph.graphql"]
+    ports:
+      - "127.0.0.1:4090:4090"
+    environment:
+      ROUTER_LISTEN: 0.0.0.0:4090
+      CATALOGO_GRAPHQL_URL: http://host.docker.internal:8091/graphql
+      RESENAS_GRAPHQL_URL: http://host.docker.internal:8092/graphql
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./federacion/router.yaml:/ejercicios/router.yaml:ro
+      - ./target/federacion/supergraph.graphql:/ejercicios/supergraph.graphql:ro
+volumes:
+  ejercicios_pg:

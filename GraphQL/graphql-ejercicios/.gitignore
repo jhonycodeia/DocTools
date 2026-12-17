@@ -1,0 +1,22 @@
+# Compilación y reportes locales
+target/
+*.class
+*.log
+*.pid
+
+# IDE y sistema operativo
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+
+# Credenciales y herramientas locales
+.env
+.env.*
+!.env.example
+node_modules/
+.herramientas/

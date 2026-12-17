@@ -1,0 +1,7 @@
+{
+  "query": "query Primera { versionApi }\nquery Segunda($nombre: String!) { bienvenido(nombre: $nombre) }",
+  "operationName": "Segunda",
+  "variables": {
+    "nombre": "Ada"
+  }
+}

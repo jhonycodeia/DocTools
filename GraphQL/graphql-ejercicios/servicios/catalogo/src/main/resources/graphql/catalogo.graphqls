@@ -1,0 +1,63 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.9", import: ["@key", "@inaccessible"])
+
+"Fecha ISO-8601 sin hora ni zona."
+scalar Fecha @specifiedBy(url: "https://www.rfc-editor.org/rfc/rfc3339#section-5.6")
+
+"Se aplica a un campo de salida String."
+directive @mayusculas on FIELD_DEFINITION
+
+# Declaración explícita para los compositores que no la incorporan.
+directive @oneOf on INPUT_OBJECT
+
+interface Nodo {
+  id: ID!
+}
+
+enum Genero {
+  TECNOLOGIA
+  FICCION
+}
+
+type Autor implements Nodo {
+  id: ID!
+  nombre: String!
+}
+
+type Libro implements Nodo @key(fields: "id") {
+  id: ID!
+  isbn: String!
+  titulo: String!
+  nombre: String! @deprecated(reason: "Usa titulo.")
+  tituloDestacado: String! @mayusculas
+  sinopsis: String
+  genero: Genero!
+  publicado: Fecha!
+  version: Int!
+  autor: Autor!
+  autorAlternativo: Autor! @inaccessible
+  origen: String! @inaccessible
+  "Se resuelve por HTTP hacia Reseñas. Puede devolver un error parcial."
+  totalResenasRemotas: Int @inaccessible
+}
+
+union ResultadoBusqueda = Libro | Autor
+
+"Envía exactamente un campo con valor distinto de null."
+input BuscarLibro @oneOf {
+  id: ID
+  isbn: String
+}
+
+type Query {
+  bienvenido(nombre: String = "lectora"): String!
+  libro(por: BuscarLibro!): Libro
+  vistaLibro(id: ID!): Libro @inaccessible
+  libros(first: Int! = 3, after: String, genero: Genero): LibroConnection!
+  nodo(id: ID!): Nodo
+  buscarResultado(id: ID!): ResultadoBusqueda
+  "DataFetcher registrado programáticamente, visible en los subgrafos."
+  versionApi: String!
+  "Dato de GraphQLContext poblado por el interceptor web."
+  correlacion: String! @inaccessible
+}

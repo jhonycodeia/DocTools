@@ -1,0 +1,4 @@
+{
+  "query": "query CursorInvalido { libros(after: \"???\") { nodes { id } } }",
+  "operationName": "CursorInvalido"
+}

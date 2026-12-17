@@ -1,0 +1,4 @@
+{
+  "query": "query Costosa { libros(first: 20) { edges { cursor node { id isbn titulo sinopsis publicado genero version autor { id nombre } } } } }",
+  "operationName": "Costosa"
+}

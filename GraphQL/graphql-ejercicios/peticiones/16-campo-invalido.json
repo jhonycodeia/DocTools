@@ -1,0 +1,4 @@
+{
+  "query": "query Invalida { libro(por: {id: \"l-01\"}) { campoInexistente } }",
+  "operationName": "Invalida"
+}

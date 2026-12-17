@@ -1,0 +1,10 @@
+{
+  "query": "query Invalidar($por: BuscarLibro!) { libro(por: $por) { id } }",
+  "operationName": "Invalidar",
+  "variables": {
+    "por": {
+      "id": "l-01",
+      "isbn": "9780000000001"
+    }
+  }
+}
