@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: rabbitmq-lab
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    virtual-host: ${RABBITMQ_VHOST:/}
+    username: ${RABBITMQ_USERNAME}
+    password: ${RABBITMQ_PASSWORD}
+    connection-timeout: 5s
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+      reply-timeout: 5s
+    listener:
+      simple:
+        auto-startup: ${LAB_CONSUMERS:true}
+        prefetch: 10
+        default-requeue-rejected: false
+
+server:
+  address: ${LAB_HTTP_ADDRESS:127.0.0.1}
+  port: ${LAB_HTTP_PORT:8080}
+  shutdown: graceful
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+lab:
+  consumers: ${LAB_CONSUMERS:true}
+  streams:
+    enabled: ${LAB_STREAMS:true}
+    host: ${STREAM_HOST:${RABBITMQ_HOST:localhost}}
+    port: ${STREAM_PORT:5552}
+    tls: ${STREAM_TLS:false}
+---
+spring:
+  config:
+    activate:
+      on-profile: producer
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: false
+lab:
+  consumers: false

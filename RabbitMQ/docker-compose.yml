@@ -1,0 +1,90 @@
+services:
+  rabbitmq:
+    image: ${RABBITMQ_IMAGE:-rabbitmq:4-management}
+    container_name: rabbitmq
+    hostname: rabbitmq
+    restart: unless-stopped
+
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_ADMIN_USERNAME:-admin}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_ADMIN_PASSWORD:?Define RABBITMQ_ADMIN_PASSWORD para Docker Compose}
+      RABBITMQ_DEFAULT_VHOST: /
+
+    ports:
+      - "127.0.0.1:5672:5672"     # AMQP
+      - "127.0.0.1:15672:15672"   # Management UI
+      - "127.0.0.1:5552:5552"     # Streams
+      - "127.0.0.1:15692:15692"   # Prometheus
+      - "127.0.0.1:1883:1883"     # MQTT
+      - "127.0.0.1:61613:61613"   # STOMP
+      - "127.0.0.1:15674:15674"   # Web STOMP
+      - "127.0.0.1:15675:15675"   # Web MQTT
+
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+    configs:
+      - source: rabbitmq_plugins
+        target: /etc/rabbitmq/enabled_plugins
+
+      - source: rabbitmq_config
+        target: /etc/rabbitmq/rabbitmq.conf
+
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+    networks:
+      - rabbitmq_network
+
+configs:
+  rabbitmq_plugins:
+    content: |
+      [
+        rabbitmq_management,
+        rabbitmq_prometheus,
+        rabbitmq_stream,
+        rabbitmq_stream_management,
+        rabbitmq_federation,
+        rabbitmq_federation_management,
+        rabbitmq_shovel,
+        rabbitmq_shovel_management,
+        rabbitmq_mqtt,
+        rabbitmq_web_mqtt,
+        rabbitmq_stomp,
+        rabbitmq_web_stomp,
+        rabbitmq_consistent_hash_exchange,
+        rabbitmq_event_exchange,
+        rabbitmq_tracing,
+        rabbitmq_jms_topic_exchange,
+        rabbitmq_auth_backend_oauth2,
+        rabbitmq_auth_backend_ldap,
+        rabbitmq_auth_backend_http
+      ].
+
+  rabbitmq_config:
+    content: |
+      listeners.tcp.default = 5672
+      management.tcp.port = 15672
+
+      stream.listeners.tcp.1 = 5552
+      stream.advertised_host = localhost
+
+      prometheus.tcp.port = 15692
+
+      mqtt.listeners.tcp.default = 1883
+
+      stomp.listeners.tcp.1 = 61613
+
+      web_stomp.tcp.port = 15674
+      web_mqtt.tcp.port = 15675
+
+volumes:
+  rabbitmq_data:
+
+networks:
+  rabbitmq_network:
+    driver: bridge

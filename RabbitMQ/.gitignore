@@ -26,3 +26,19 @@
 
 ### VS Code ###
 .vscode/
+
+### Secretos y ejecución del laboratorio ###
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.yaml
+application-local.properties
+*.log
+*.pid
+*.jks
+*.p12
+*.key
+*.pem
+.DS_Store
+Thumbs.db

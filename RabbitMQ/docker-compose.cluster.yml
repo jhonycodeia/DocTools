@@ -1,0 +1,58 @@
+name: rabbitmq-quorum-lab
+
+x-node: &node
+  image: rabbitmq:4-management
+  user: "0:0"
+  entrypoint:
+    - /bin/sh
+    - -ec
+    - |
+      umask 077
+      printf '%s' "$$RABBITMQ_ERLANG_COOKIE" > /var/lib/rabbitmq/.erlang.cookie
+      chown rabbitmq:rabbitmq /var/lib/rabbitmq/.erlang.cookie
+      chmod 600 /var/lib/rabbitmq/.erlang.cookie
+      exec /usr/local/bin/docker-entrypoint.sh rabbitmq-server
+  environment:
+    RABBITMQ_DEFAULT_USER: ${LAB_CLUSTER_USER:-quorum-lab}
+    RABBITMQ_DEFAULT_PASS: ${LAB_CLUSTER_PASSWORD:?Define LAB_CLUSTER_PASSWORD}
+    RABBITMQ_ERLANG_COOKIE: ${LAB_CLUSTER_COOKIE:?Define LAB_CLUSTER_COOKIE}
+    RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2"
+    RABBITMQ_CTL_ERL_ARGS: "+S 1:1"
+  configs:
+    - source: cluster_config
+      target: /etc/rabbitmq/rabbitmq.conf
+  healthcheck:
+    test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+    interval: 5s
+    timeout: 10s
+    retries: 24
+
+services:
+  lab-a:
+    <<: *node
+    hostname: lab-a
+    ports: ["127.0.0.1:5673:5672", "127.0.0.1:15673:15672"]
+    volumes: ["data_a:/var/lib/rabbitmq"]
+  lab-b:
+    <<: *node
+    hostname: lab-b
+    ports: ["127.0.0.1:5674:5672", "127.0.0.1:15676:15672"]
+    volumes: ["data_b:/var/lib/rabbitmq"]
+  lab-c:
+    <<: *node
+    hostname: lab-c
+    ports: ["127.0.0.1:5675:5672", "127.0.0.1:15677:15672"]
+    volumes: ["data_c:/var/lib/rabbitmq"]
+
+configs:
+  cluster_config:
+    content: |
+      cluster_formation.peer_discovery_backend = classic_config
+      cluster_formation.classic_config.nodes.1 = rabbit@lab-a
+      cluster_formation.classic_config.nodes.2 = rabbit@lab-b
+      cluster_formation.classic_config.nodes.3 = rabbit@lab-c
+
+volumes:
+  data_a:
+  data_b:
+  data_c:
