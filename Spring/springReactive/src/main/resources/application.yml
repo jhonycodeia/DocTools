@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: spring-reactive
+  webflux:
+    problemdetails:
+      enabled: true
+  r2dbc:
+    url: r2dbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:spring_reactive}
+    username: ${POSTGRES_USER:myuser}
+    password: ${POSTGRES_PASSWORD:mypassword}
+  sql:
+    init:
+      mode: always
+server:
+  port: ${SERVER_PORT:8080}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+lab:
+  servicios:
+    base-url: ${LAB_SERVICIOS_BASE_URL:}
+  cloudwatch:
+    region: ${AWS_REGION:us-east-1}
+    namespace: ${LAB_CLOUDWATCH_NAMESPACE:DocTools/SpringReactive}
+  sqs:
+    region: ${AWS_REGION:us-east-1}
+    cola-url: ${LAB_SQS_QUEUE_URL:}

@@ -1,0 +1,17 @@
+# Ejemplo para compartir. Copia estos valores a terraform.tfvars en otro equipo.
+aws_profile  = "default"
+region       = "us-east-1"
+entorno      = "lab"
+cidrs_acceso = ["203.0.113.10/32"] # Sustituye por tu IP pública real.
+
+# Imagen publicada en el registro privado y capacidad del grupo EC2 de EKS.
+imagen_tag         = "0.1.0"
+eks_tipo_instancia = "t3.medium"
+eks_nodos_minimos  = 2
+eks_nodos_deseados = 2
+eks_nodos_maximos  = 3
+# eks_version       = "Versión de Kubernetes admitida en tu región."
+
+# La protección exige un cambio explícito antes de destruir Aurora.
+proteger_base = true
+# aurora_version = "Versión de Aurora PostgreSQL admitida por db.serverless."
