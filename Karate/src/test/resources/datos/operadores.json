@@ -1,0 +1,5 @@
+{
+  "merge": ["rápida", "lenta"],
+  "concat": ["lenta", "rápida"],
+  "race": ["rápida"]
+}

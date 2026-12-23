@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Ficha de mascota</title>
+</head>
+<body>
+  <h1>Ficha de mascota</h1>
+  <form>
+    <label for="nombre">Nombre</label>
+    <input id="nombre" name="nombre" required>
+    <button type="submit">Mostrar ficha</button>
+  </form>
+  <p id="resultado" role="status"></p>
+  <script>
+    document.querySelector('form').addEventListener('submit', function (evento) {
+      evento.preventDefault();
+      const nombre = document.querySelector('#nombre').value;
+      document.querySelector('#resultado').textContent = 'Mascota: ' + nombre;
+    });
+  </script>
+</body>
+</html>

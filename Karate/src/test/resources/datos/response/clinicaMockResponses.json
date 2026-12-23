@@ -1,0 +1,7 @@
+{
+  "estado": { "lista": false, "consultas": 0 },
+  "turno": { "id": "", "turno": "mañana" },
+  "registro": { "nombre": "" },
+  "credencial": { "esquema": false },
+  "rutaAusente": { "error": "ruta de clínica desconocida" }
+}

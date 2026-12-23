@@ -1,0 +1,3 @@
+<Envelope xmlns="http://schemas.xmlsoap.org/soap/envelope/">
+  <Body><consulta><mascota>Luna</mascota></consulta></Body>
+</Envelope>

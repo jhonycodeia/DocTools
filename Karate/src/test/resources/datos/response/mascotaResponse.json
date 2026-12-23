@@ -1,0 +1,7 @@
+{
+  "id": "#number",
+  "nombre": "#string",
+  "especie": "#regex PERRO|GATO|AVE|OTRA",
+  "edad": "#number? _ >= 0 && _ <= 100",
+  "adoptada": "#boolean"
+}
