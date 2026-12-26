@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ingress-depl
+  labels:
+    app: ingress-frontend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ingress-frontend
+  template:
+    metadata:
+      labels:
+        app: ingress-frontend
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:alpine
+        command:
+          - sh
+          - -ec
+          - |
+            cd /usr/share/nginx/html
+            printf '%s\n' 'Frontend de la practica' > index.html
+            mkdir -p app1 servicio1
+            cp index.html app1/index.html
+            cp index.html servicio1/index.html
+            exec nginx -g 'daemon off;'
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-v1
+  labels:
+    app: ingress-frontend
+spec:
+  type: ClusterIP
+  selector:
+    app: ingress-frontend
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 80

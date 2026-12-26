@@ -1,0 +1,58 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: red-lab
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-aislada
+  namespace: red-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web-aislada
+  template:
+    metadata:
+      labels:
+        app: web-aislada
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          ports:
+            - name: http
+              containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-aislada
+  namespace: red-lab
+spec:
+  selector:
+    app: web-aislada
+  ports:
+    - port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: solo-cliente-autorizado
+  namespace: red-lab
+spec:
+  podSelector:
+    matchLabels:
+      app: web-aislada
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              acceso: permitido
+      ports:
+        - protocol: TCP
+          port: 80

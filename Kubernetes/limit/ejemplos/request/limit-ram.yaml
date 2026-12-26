@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: memory-demo
+spec:
+  containers:
+  - name: memory-demo-ctr
+    image: python:3.13-alpine
+    resources:
+      limits:
+        memory: "200Mi"
+      requests:
+        memory: "100Mi"
+    command: ["python", "-c"]
+    args: ["import time; buf = bytearray(150 * 1024 * 1024); buf[::4096] = b'x' * (150 * 256); time.sleep(3600)"]

@@ -1,0 +1,6 @@
+apiVersion: guiak8s.example/v1
+kind: Registro
+metadata:
+  name: demo
+spec:
+  mensaje: "Mi primer recurso personalizado"

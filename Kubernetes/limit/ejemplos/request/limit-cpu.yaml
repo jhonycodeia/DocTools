@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cpu-demo
+spec:
+  containers:
+  - name: cpu-demo-ctr
+    image: busybox:1.37
+    resources:
+      limits:
+        cpu: "1"
+      requests:
+        cpu: "0.5"
+    command: ["sh", "-c", "yes > /dev/null & yes > /dev/null & wait"]

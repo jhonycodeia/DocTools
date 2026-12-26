@@ -1,0 +1,17 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: agente-demo
+spec:
+  selector:
+    matchLabels:
+      app: agente-demo
+  template:
+    metadata:
+      labels:
+        app: agente-demo
+    spec:
+      containers:
+        - name: agente
+          image: busybox:1.37
+          command: ["sh", "-c", "while true; do date; sleep 30; done"]

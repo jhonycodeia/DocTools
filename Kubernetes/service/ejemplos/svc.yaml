@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-front
+  labels:
+    app: service-front
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: service-front
+  template:
+    metadata:
+      labels:
+        app: service-front
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:alpine
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-service
+  labels:
+    app: service-front
+spec:
+  type: ClusterIP 
+  selector:
+    app: service-front
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 80

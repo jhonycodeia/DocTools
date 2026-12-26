@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-deplo
+  labels:
+    app: api-server
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: api-server
+  template:
+    metadata:
+      labels:
+        app: api-server
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:alpine
+        command:
+          - sh
+          - -ec
+          - |
+            cd /usr/share/nginx/html
+            printf '%s\n' 'API de la practica' > index.html
+            mkdir -p app2 servicio2
+            cp index.html app2/index.html
+            cp index.html servicio2/index.html
+            exec nginx -g 'daemon off;'
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-server-svc
+  labels:
+    app: api-server
+spec:
+  type: ClusterIP
+  selector:
+    app: api-server
+  ports:
+    - protocol: TCP
+      port: 9090
+      targetPort: 80
